@@ -14,12 +14,19 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
 import com.example.apilecs.databinding.ActivityMainBinding;
 
 import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity implements onQuackItemClickListener{
 ActivityMainBinding binding;
+ArrayList<Quake>quakes;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -31,10 +38,28 @@ ActivityMainBinding binding;
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        ArrayList<Quake> quakeData=Utils.getDataFromJson();
-        QuakeAdapter adapter=new QuakeAdapter(quakeData,this);
-        binding.quakeRV.setAdapter(adapter);
-        binding.quakeRV.setLayoutManager(new LinearLayoutManager(this));
+
+        RequestQueue queue = Volley.newRequestQueue(this);
+        String url="https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=10&minmagnitude=5";
+        StringRequest stringRequest = new StringRequest(Request.Method.GET, url
+                , new Response.Listener<String>() {
+            @Override
+            public void onResponse(String response) {
+             quakes=Utils.getDataFromJson(response);
+                QuakeAdapter adapter=new QuakeAdapter(quakes,MainActivity.this);
+                binding.quakeRV.setAdapter(adapter);
+         binding.quakeRV.setLayoutManager(new LinearLayoutManager(MainActivity.this));
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+
+            }
+        });
+queue.add(stringRequest);
+
+
+//        ArrayList<Quake> quakeData=Utils.getDataFromJson(Utils.JSON_QUAKE_RESPONCE);
     }
 
     @Override
