@@ -18,9 +18,12 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.example.apilecs.databinding.ActivityMainBinding;
+
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 
@@ -41,11 +44,29 @@ ArrayList<Quake>quakes;
 
         RequestQueue queue = Volley.newRequestQueue(this);
         String url="https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=10&minmagnitude=5";
-        StringRequest stringRequest = new StringRequest(Request.Method.GET, url
-                , new Response.Listener<String>() {
+//        StringRequest stringRequest = new StringRequest(Request.Method.GET, url
+//                , new Response.Listener<String>() {
+//            @Override
+//            public void onResponse(String response) {
+//             quakes=Utils.getDataFromJson(response);
+//                QuakeAdapter adapter=new QuakeAdapter(quakes,MainActivity.this);
+//                binding.quakeRV.setAdapter(adapter);
+//         binding.quakeRV.setLayoutManager(new LinearLayoutManager(MainActivity.this));
+//            }
+//        }, new Response.ErrorListener() {
+//            @Override
+//            public void onErrorResponse(VolleyError error) {
+//
+//            }
+//        });
+//queue.add(stringRequest);
+//
+//
+//      ArrayList<Quake> quakeData=Utils.getDataFromJson(Utils.JSON_QUAKE_RESPONCE);
+        JsonObjectRequest request=new JsonObjectRequest(Request.Method.GET, url, null, new Response.Listener<JSONObject>() {
             @Override
-            public void onResponse(String response) {
-             quakes=Utils.getDataFromJson(response);
+            public void onResponse(JSONObject response) {
+                quakes=Utils.getDataFromJsonObject(response);
                 QuakeAdapter adapter=new QuakeAdapter(quakes,MainActivity.this);
                 binding.quakeRV.setAdapter(adapter);
          binding.quakeRV.setLayoutManager(new LinearLayoutManager(MainActivity.this));
@@ -56,10 +77,8 @@ ArrayList<Quake>quakes;
 
             }
         });
-queue.add(stringRequest);
+queue.add(request);
 
-
-//        ArrayList<Quake> quakeData=Utils.getDataFromJson(Utils.JSON_QUAKE_RESPONCE);
     }
 
     @Override

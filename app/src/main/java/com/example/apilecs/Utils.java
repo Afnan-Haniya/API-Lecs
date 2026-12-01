@@ -40,4 +40,30 @@ throw new RuntimeException();
     }
     return quakeData;
 }
+
+
+
+    public static  ArrayList<Quake> getDataFromJsonObject(JSONObject rootObject){
+        ArrayList<Quake> quakeData=new ArrayList<>();
+        try{
+
+            JSONArray featuresArray=rootObject.getJSONArray("features");
+            for (int i = 0; i < featuresArray.length(); i++) {
+                JSONObject featureObject=featuresArray.getJSONObject(i);
+                JSONObject quakeObject=featureObject.getJSONObject("properties");
+
+                double mag = quakeObject.getDouble("mag");
+                String place = quakeObject.getString("place");
+                double time =quakeObject.getDouble("time");
+                String url=quakeObject.getString("url");
+
+                quakeData.add(new Quake(mag,place,time,url));
+
+            }
+        }
+        catch (JSONException e){
+            throw new RuntimeException();
+        }
+        return quakeData;
+    }
 }
